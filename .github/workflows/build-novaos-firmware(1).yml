@@ -1,0 +1,104 @@
+name: Build NovaOS RG34XXSP firmware
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/build-novaos-firmware.yml"
+      - "themes/**"
+      - "scripts/**"
+
+permissions:
+  contents: read
+
+# IMPORTANT:
+# KNULLI's H700 build needs a Linux Docker host and more than 180 GB free disk.
+# Use a self-hosted runner with the labels: self-hosted, Linux, X64, knulli-build.
+# A normal GitHub-hosted runner does not have enough disk for this build.
+
+jobs:
+  build-firmware:
+    name: Build H700 firmware for RG34XXSP
+    runs-on: [self-hosted, Linux, X64, knulli-build]
+    timeout-minutes: 1440
+
+    steps:
+      - name: Check out NovaOS
+        uses: actions/checkout@v4
+
+      - name: Check build host
+        shell: bash
+        run: |
+          set -euo pipefail
+          command -v docker
+          docker info
+          available_gb="$(df -BG --output=avail "$GITHUB_WORKSPACE" | tail -n 1 | tr -dc '0-9')"
+          echo "Available disk: ${available_gb} GB"
+          if [ "${available_gb:-0}" -lt 185 ]; then
+            echo "::error::KNULLI requires more than 180 GB free. This runner has less than 185 GB."
+            exit 1
+          fi
+
+      - name: Get KNULLI build source
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch knulli-main https://github.com/knulli-cfw/knulli-linux.git "$RUNNER_TEMP/knulli-linux"
+          cd "$RUNNER_TEMP/knulli-linux"
+          git submodule update --init --recursive
+
+      - name: Build KNULLI Docker environment
+        shell: bash
+        working-directory: ${{ runner.temp }}/knulli-linux
+        run: make build-docker-image
+
+      - name: Build RG34XXSP H700 firmware
+        shell: bash
+        working-directory: ${{ runner.temp }}/knulli-linux
+        env:
+          BATCH_MODE: "1"
+        run: |
+          set -euo pipefail
+          make h700-build
+
+      - name: Collect firmware image
+        shell: bash
+        run: |
+          set -euo pipefail
+          source_dir="$RUNNER_TEMP/knulli-linux/output/h700/images/knulli/images/h700"
+          mkdir -p "$GITHUB_WORKSPACE/dist"
+          mapfile -t images < <(find "$source_dir" -maxdepth 1 -type f \( -name '*.img.gz' -o -name '*.img' \) -print)
+          if [ "${#images[@]}" -eq 0 ]; then
+            echo "::error::No firmware image was found in $source_dir"
+            echo "Build output tree:"
+            find "$RUNNER_TEMP/knulli-linux/output/h700/images" -maxdepth 6 -type f | head -200
+            exit 1
+          fi
+          printf '%s\n' "${images[@]}"
+          for image in "${images[@]}"; do
+            cp "$image" "$GITHUB_WORKSPACE/dist/"
+          done
+          (
+            cd "$GITHUB_WORKSPACE/dist"
+            sha256sum * > SHA256SUMS
+          )
+
+      - name: Upload flashable firmware artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NovaOS-RG34XXSP-H700-firmware
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload NovaOS theme source separately
+        uses: actions/upload-artifact@v4
+        with:
+          name: NovaOS-iiSU-theme-source
+          path: |
+            themes/nova-iiSU/**
+            scripts/install-theme.sh
+          if-no-files-found: warn
+          retention-days: 14

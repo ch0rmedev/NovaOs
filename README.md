@@ -15,7 +15,8 @@ The safest development path is to preserve the stock card and test on a separate
 - Display: 720 x 480, landscape
 - Controls: Nintendo-labelled face buttons
 - Lid: Hall sensor / clamshell sleep behavior
-- RAM: unknown; the UI is designed with a 1GB budget in mind
+- RAM: 1gb; 2gb model could possibly work but its best to check the
+  memory and see if its 1gb since 1gb is the best option
 
 ## Base firmware
 

@@ -1,0 +1,101 @@
+<?xml version="1.0"?>
+<theme>
+  <formatVersion>7</formatVersion>
+
+  <view name="system">
+    <image name="background">
+      <path>./art/background.svg</path>
+      <pos>0 0</pos>
+      <size>1 1</size>
+    </image>
+    <text name="systemName">
+      <pos>0.07 0.12</pos>
+      <size>0.86 0.13</size>
+      <color>eeeeF5</color>
+      <fontSize>0.075</fontSize>
+      <alignment>left</alignment>
+    </text>
+    <text name="systemInfo">
+      <pos>0.07 0.27</pos>
+      <size>0.75 0.06</size>
+      <color>9DA6BC</color>
+      <fontSize>0.026</fontSize>
+    </text>
+    <image name="logo">
+      <pos>0.70 0.23</pos>
+      <maxSize>0.23 0.23</maxSize>
+    </image>
+  </view>
+
+  <view name="basic">
+    <image name="background">
+      <path>./art/background.svg</path>
+      <pos>0 0</pos>
+      <size>1 1</size>
+    </image>
+    <text name="header">
+      <pos>0.06 0.055</pos>
+      <size>0.88 0.08</size>
+      <color>F4F5FA</color>
+      <fontSize>0.052</fontSize>
+    </text>
+    <text name="subTitle">
+      <pos>0.06 0.15</pos>
+      <size>0.88 0.05</size>
+      <color>8D97B0</color>
+      <fontSize>0.024</fontSize>
+    </text>
+    <image name="md_image">
+      <pos>0.58 0.22</pos>
+      <maxSize>0.36 0.54</maxSize>
+    </image>
+    <text name="md_description">
+      <pos>0.06 0.78</pos>
+      <size>0.88 0.13</size>
+      <color>C4CAD8</color>
+      <fontSize>0.022</fontSize>
+    </text>
+  </view>
+
+  <view name="detailed">
+    <image name="background">
+      <path>./art/background.svg</path>
+      <pos>0 0</pos>
+      <size>1 1</size>
+    </image>
+    <text name="header">
+      <pos>0.06 0.055</pos>
+      <size>0.88 0.08</size>
+      <color>F4F5FA</color>
+      <fontSize>0.052</fontSize>
+    </text>
+    <image name="md_image">
+      <pos>0.57 0.19</pos>
+      <maxSize>0.37 0.48</maxSize>
+    </image>
+    <text name="md_title">
+      <pos>0.06 0.22</pos>
+      <size>0.48 0.10</size>
+      <color>FFFFFF</color>
+      <fontSize>0.040</fontSize>
+    </text>
+    <text name="md_description">
+      <pos>0.06 0.36</pos>
+      <size>0.46 0.31</size>
+      <color>B8C0D2</color>
+      <fontSize>0.021</fontSize>
+    </text>
+    <text name="md_lbl_rating">
+      <pos>0.06 0.73</pos>
+      <size>0.40 0.05</size>
+      <color>9EA9C1</color>
+      <fontSize>0.020</fontSize>
+    </text>
+    <text name="md_rating">
+      <pos>0.06 0.78</pos>
+      <size>0.40 0.05</size>
+      <color>F0C879</color>
+      <fontSize>0.025</fontSize>
+    </text>
+  </view>
+</theme>

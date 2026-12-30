@@ -1,0 +1,43 @@
+name: Package NovaOS theme
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - "themes/**"
+      - "scripts/**"
+      - "README.md"
+      - ".github/workflows/package.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate theme XML
+        run: |
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          ET.parse("themes/nova-iiSU/theme.xml")
+          print("theme.xml is valid XML")
+          PY
+
+      - name: Package theme layer
+        run: |
+          mkdir -p dist
+          zip -r dist/NovaOS-RG34XXSP-theme.zip \
+            README.md themes scripts
+          sha256sum dist/NovaOS-RG34XXSP-theme.zip > dist/SHA256SUMS.txt
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NovaOS-RG34XXSP-theme
+          path: dist/*
+          if-no-files-found: error
